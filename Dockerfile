@@ -45,6 +45,13 @@ RUN { \
  && cp -a /tmp/site/india-night-transit-trip-planner-v7/. /out/ \
  && test -f /out/index.html
 
+# Add December 2026 Travel Planner without changing the existing root site.
+COPY travelplanner-v96-web.zip /tmp/travelplanner-v96-web.zip
+RUN echo '20ddad39c06f170999ed32af8913d7894c05b30e3e75ffc52d1a074c8e6ff846  /tmp/travelplanner-v96-web.zip' | sha256sum -c - \
+ && unzip -q /tmp/travelplanner-v96-web.zip -d /out \
+ && test -f /out/202612/index.html \
+ && for f in /out/202612/*.js; do node --check "$f" || exit 1; done
+
 FROM nginx:alpine
 COPY --from=unpack /out/ /usr/share/nginx/html/
 EXPOSE 80
