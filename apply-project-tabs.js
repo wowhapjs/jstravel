@@ -12,7 +12,7 @@ const familyHelpers=[
 "  function isFamily(){return activeProject()===familyId;}",
 "  function selectProject(id){if(!id)return;selectedProject=id;state.tripPage='all';const u=new URL(location.href);u.searchParams.set('project',id);u.searchParams.set('area','trip');if(id!==familyId){const t=projectChoices().find(t=>t.id===id);if(t&&(D.countryCode!==t.country_code||D.tripId!==id)){u.searchParams.set('country',t.country_code);u.searchParams.set('trip',id);location.href=u;return;}}history.replaceState(null,'',u);renderHero();renderTabs();renderCurrent();}",
 "  const countryNames={RW:'르완다',ET:'에티오피아',EG:'이집트',IT:'이탈리아',GR:'그리스',TR:'튀르키예',IN:'인도'};",
-"  function familyTabs(){const codes=familyData?.masterProject?.countryCodes||['RW','ET','EG','IT','GR','TR'];return [...new Set(codes)].map(code=>['country:'+code,countryNames[code]||code]);}",
+"  function familyTabs(){const codes=familyData?.masterProject?.countryCodes||['RW','ET','EG','IT','GR','TR'];return [...new Set(codes)].filter(code=>code!=='RW').map(code=>['country:'+code,countryNames[code]||code]);}",
 "  function loadFamily(force=false){if(familyJob)return familyJob;if(familyData&&!force)return Promise.resolve(familyData);familyError=false;familyJob=(async()=>{try{const j=await window.TravelData.fresh('/api/trip?country=GR&trip='+familyId);if(j?.masterProject?.id!=='family-2026-12'||!Array.isArray(j.masterProject.days))throw Error('Invalid family project');familyData=j;return j;}catch(e){familyError=true;console.warn('Family project',e);return null;}})().finally(()=>{familyJob=null;if(state.area==='trip'&&isFamily()){renderHero();renderTabs();renderCurrent();}});return familyJob;}",
 "  function familyDayRows(days){return days.map(d=>'<div class=\"info-row\"><b>'+esc(d.date.slice(5))+'</b><span>'+esc(d.summary)+'<br><small class=\"muted\">'+esc(d.overnight||'')+'</small></span></div>').join('');}",
 "  function renderFamilyPage(){const a=$('#app'),p=state.tripPage;if(!familyData){a.innerHTML='<section class=\"panel\"><h2>여행일정</h2>'+(familyError?'<p>여행 프로젝트 연결 실패</p><button class=\"control-btn\" id=\"familyRetry\">다시 시도</button>':'<div class=\"cg-skeleton\"></div>')+'</section>';if(familyError)$('#familyRetry').onclick=()=>{loadFamily(true);renderCurrent()};else loadFamily();return;}",
@@ -40,12 +40,12 @@ once("catalogUpdated:()=>{renderTabs();loadCityCatalog()}","catalogUpdated:()=>{
 once("$('#refreshContent').onclick=()=>{loadCityCatalog();if(requiresTrip())","$('#refreshContent').onclick=()=>{if(state.area==='trip'&&isFamily()){loadFamily(true);renderCurrent();return;}loadCityCatalog();if(requiresTrip())");
 once("if(['trip','city','app','admin','skin'].includes(a))state.area=a;applyTheme","if(['trip','city','app','admin','skin'].includes(a))state.area=a;if(state.area==='trip'&&!isFamily()&&D.countryCode!=='IN'){selectProject(activeProject());return;}applyTheme");
 assert(nav.includes("['all','전체일정']")&&nav.includes("['booking','도시간이동']")&&!nav.includes("['rate'")&&!nav.includes("['sources'"));
-assert.equal(h.split('app.js?v=20261212-catalog2').length,2);h=h.replace('app.js?v=20261212-catalog2','app.js?v=20261212-project4');
+assert.equal(h.split('app.js?v=20261212-catalog2').length,2);h=h.replace('app.js?v=20261212-catalog2','app.js?v=20261212-project5');
 const ctx=vm.createContext({});
 const tabsSource=familyHelpers.slice(familyHelpers.indexOf('  const countryNames='),familyHelpers.indexOf('  function loadFamily('));
 vm.runInContext('let familyData=null;'+tabsSource+';this.getTabs=familyTabs;this.setData=x=>familyData=x;',ctx);
-assert.equal(JSON.stringify(ctx.getTabs().map(x=>x[0])),JSON.stringify(['country:RW','country:ET','country:EG','country:IT','country:GR','country:TR']));
-ctx.setData({masterProject:{countryCodes:['ET','EG','IT','GR','TR','EG']}});
+assert.equal(JSON.stringify(ctx.getTabs().map(x=>x[0])),JSON.stringify(['country:ET','country:EG','country:IT','country:GR','country:TR']));
+ctx.setData({masterProject:{countryCodes:['RW','ET','EG','IT','GR','TR','EG','RW']}});
 assert.equal(JSON.stringify(ctx.getTabs().map(x=>x[0])),JSON.stringify(['country:ET','country:EG','country:IT','country:GR','country:TR']));
 assert(!nav.includes("cityKeys"));
 new vm.Script(s);fs.writeFileSync(app,s);fs.writeFileSync(html,h);console.log('PROJECT_UI_SOURCE_OK');
