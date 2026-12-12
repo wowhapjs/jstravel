@@ -55,6 +55,9 @@ RUN echo '20ddad39c06f170999ed32af8913d7894c05b30e3e75ffc52d1a074c8e6ff846  /tmp
 COPY apply-city-tab-order.js /apply-city-tab-order.js
 RUN node /apply-city-tab-order.js /out/202612/app.js && node --check /out/202612/app.js
 
+COPY apply-city-catalog-resilience.js /apply-city-catalog-resilience.js
+RUN node /apply-city-catalog-resilience.js /out/202612/app.js /out/202612/boot.js /out/202612/index.html && node --check /out/202612/app.js && node --check /out/202612/boot.js
+
 FROM nginx:alpine
 COPY --from=unpack /out/ /usr/share/nginx/html/
 EXPOSE 80
