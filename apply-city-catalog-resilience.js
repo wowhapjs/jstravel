@@ -43,8 +43,8 @@ s=replace(s,"renderHero();renderTabs();renderCurrent();updateBasketFab();renderB
 s=replace(s,"$('#refreshContent').onclick=()=>{if(requiresTrip())","$('#refreshContent').onclick=()=>{loadCityCatalog();if(requiresTrip())");
 s=replace(s,"};window.TravelApp={catalogUpdated:()=>{renderTabs();loadCityCatalog()}};loadCityCatalog();const fx=","};const fx=");
 b=replace(b,"path.startsWith('/api/image-search?')?19000:25000","path.startsWith('/api/image-search?')?19000:/^\\/api\\/(city-catalog|city-items|city-guide|city-transport|trip|catalog)(?:[/?]|$)/.test(path)?120000:25000");
-h=replace(h,'src="app.js"','src="app.js?v=20261212-catalog2"');
-h=replace(h,'src="boot.js"','src="boot.js?v=20261212-catalog2"');
+h=replace(h,'src="app.js?v=9.6"','src="app.js?v=20261212-catalog2"');
+h=replace(h,'src="boot.js?v=9.6"','src="boot.js?v=20261212-catalog2"');
 // Regression tests on real patched helper functions, not duplicated logic.
 const vm=require('node:vm');
 const orderCode=s.slice(s.indexOf('  function catalogOrderedKeys('),s.indexOf('  function refreshCityKeys('));
