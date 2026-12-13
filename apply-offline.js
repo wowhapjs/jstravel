@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
+const [dir,offlineSource,swSource]=process.argv.slice(2);
+const read=f=>fs.readFileSync(path.join(dir,f),'utf8'),write=(f,s)=>fs.writeFileSync(path.join(dir,f),s);
+let b=read('boot.js'),a=read('app.js'),h=read('index.html');
+function once(s,old,next){assert.equal(s.split(old).length,2,'anchor '+old.slice(0,100));return s.replace(old,next);}
+b=once(b,'const local=async path=>null;', 'const local=async path=>window.TravelOffline?.read(path)??null;');
+b=once(b,"const job=(async()=>{const r=await window.TravelWebFetch", "const job=(async()=>{if(navigator.onLine===false)throw Error('Offline');const r=await window.TravelWebFetch");
+b=once(b,'if(!r.ok)throw Error(\'HTTP \'+r.status);return r.json()', 'if(!r.ok)throw Error(\'HTTP \'+r.status);const data=await r.json();await window.TravelOffline?.write(path,data);return data');
+b=once(b,"function status(t){if(el())el().textContent=t}", "function status(t){if(el())el().textContent=navigator.onLine===false?'오프라인 · '+t.replace(/^오프라인 · /,''):t}");
+b=once(b,"window.addEventListener('DOMContentLoaded',()=>{window.TravelData.catalog();", "window.addEventListener('offline',()=>status('저장된 정보만 사용'));window.addEventListener('online',()=>status('온라인 · 새로고침으로 최신 정보 갱신'));window.addEventListener('DOMContentLoaded',()=>{window.TravelData.catalog();if(navigator.onLine===false){status('저장된 정보만 사용');return;}");
+a=once(a,"try{const j=await window.TravelData.fresh('/api/trip?country=GR&trip='+familyId);", "const td=window.TravelData,path='/api/trip?country=GR&trip='+familyId;const valid=j=>j?.masterProject?.id==='family-2026-12'&&Array.isArray(j.masterProject.days);if(!familyData){const old=await td.local(path);if(valid(old?.data)){familyData=old.data;if(state.area==='trip'&&isFamily()){renderHero();renderTabs();renderCurrent();td.status('저장 여행 정보 · '+td.date(old.saved));}}}try{const j=await td.fresh(path);");
+a=once(a,"familyData=j;return j;}catch(e){familyError=true;console.warn('Family project',e);return null;}","familyData=j;td.status('여행 데이터 갱신 · '+td.date(Date.now()));return j;}catch(e){familyError=!familyData;td.status(familyData?'오프라인 · 저장 여행 정보':'연결 실패 · 저장 여행 정보 없음');console.warn('Family project',e);return familyData;}");
+a=once(a,"for(let attempt=0;attempt<3;attempt++){","if(!catalogRows.length){const saved=await td.local(catalogPath());if(saved?.data)try{applyCatalog(compactCatalog(saved.data));}catch(e){console.warn('Stored catalog invalid',e);}}\n    for(let attempt=0;attempt<(navigator.onLine===false?0:3);attempt++){");
+a=once(a,"if(!tripLoaded)$('#app').querySelector('.cg-skeleton')?.remove();","if(!tripLoaded){const sk=$('#app').querySelector('.cg-skeleton');if(sk){const p=document.createElement('p');p.className='muted';p.textContent='저장된 여행 정보가 없습니다. 인터넷 연결 후 다시 열어주세요.';sk.replaceWith(p);}}");
+h=once(h,'<script src="boot.js?v=20261212-catalog2" defer></script>','<script src="offline.js?v=20261213-offline1" defer></script>\n  <script src="boot.js?v=20261213-offline1" defer></script>');
+h=once(h,'app.js?v=20261212-project5','app.js?v=20261213-offline1');
+const assets=['./',...Array.from(h.matchAll(/(?:src|href)="([^"]+)"/g),m=>m[1]).filter(x=>/^[a-zA-Z0-9_-]+\.(?:js|css)(?:\?[^"]*)?$/.test(x))];
+assert.equal(new Set(assets).size,10);for(const f of assets.slice(1))if(!f.startsWith('offline.js'))assert(fs.existsSync(path.join(dir,f.split('?')[0])));
+const data=fs.readFileSync(offlineSource,'utf8'),sw=fs.readFileSync(swSource,'utf8').replace('__ASSETS__',JSON.stringify(assets));
+for(const x of [a,b,data,sw])new vm.Script(x);
+write('app.js',a);write('boot.js',b);write('index.html',h);write('offline.js',data);write('sw.js',sw);
+console.log('OFFLINE_SOURCE_OK',assets.join(' '));

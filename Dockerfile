@@ -61,6 +61,11 @@ RUN node /apply-city-catalog-resilience.js /out/202612/app.js /out/202612/boot.j
 COPY apply-project-tabs.js /apply-project-tabs.js
 RUN node /apply-project-tabs.js /out/202612/app.js /out/202612/index.html && node --check /out/202612/app.js
 
+COPY offline-data.js /offline-data.js
+COPY offline-sw.js /offline-sw.js
+COPY apply-offline.js /apply-offline.js
+RUN node /apply-offline.js /out/202612 /offline-data.js /offline-sw.js && node --check /out/202612/sw.js
+
 FROM nginx:alpine
 COPY --from=unpack /out/ /usr/share/nginx/html/
 EXPOSE 80
